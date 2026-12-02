@@ -99,8 +99,11 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: ticketing-minio-init
+  # Runs in the Sync phase after MinIO (wave 0) is applied and healthy. As a PreSync hook it waited
+  # for a MinIO that only gets updated after PreSync, so a broken MinIO blocked every deploy.
   annotations:
-    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/sync-wave: "1"
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
   backoffLimit: 6
