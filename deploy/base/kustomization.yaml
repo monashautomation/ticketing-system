@@ -10,3 +10,8 @@ resources:
   - external-secrets.yaml
   - ingress.yaml
   - configmap.yaml
+images:
+  # Object storage (Silo, a maintained MinIO fork). Upgrade deliberately: it's the data store.
+  - name: docker.io/pgsty/silo
+    newTag: RELEASE.2026-11-12T00-00-00Z
+    digest: sha256:c20d112390b9a9ce8c11b8af95ad35bcaa62f4759663c09c936cd8d2b511f329
