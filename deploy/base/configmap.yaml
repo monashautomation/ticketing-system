@@ -14,6 +14,10 @@ data:
   S3_FORCE_PATH_STYLE: "true"
   NODE_ENV: "production"
   TZ: "Australia/Melbourne"
+  # Automation Dashboard "Report a problem": trust the signed-in person's token from the dash
+  # provider (issuer, Client ID; neither is secret).
+  PERSON_TOKEN_ISSUERS: "https://auth.monashautomation.com/application/o/dash/"
+  PERSON_TOKEN_AUDIENCES: "PSpvWIPETMadMADib1Pe2qqhuAnyGtydgTC40sRg"
 ---
 apiVersion: v1
 kind: ConfigMap
