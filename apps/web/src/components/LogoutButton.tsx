@@ -14,7 +14,7 @@ export function LogoutButton() {
                 authClient.signOut({
                     fetchOptions: {
                         onSuccess: () => {
-                            router.push("/");
+                            router.push("/?signedout");
                             router.refresh();
                         },
                     },

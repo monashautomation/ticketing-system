@@ -5,6 +5,7 @@ import { getCurrentSession } from '@/lib/session';
 import { listTicketGroupsForUser } from '@/server/ticketGroups';
 import { SignInButton } from '@/components/SignInButton';
 import { LogoutButton } from '@/components/LogoutButton';
+import { ALL_APPS_URL } from '@/lib/allApps';
 import { NotificationBell } from '@/components/NotificationBell';
 import {
   avatarCircle,
@@ -94,6 +95,9 @@ export async function AppHeader() {
                 {initials(session.user.name)}
               </span>
               <span className={avatarName}>{session.user.name}</span>
+              <a href={ALL_APPS_URL} className={navLink}>
+                All apps
+              </a>
               <LogoutButton />
             </>
           ) : (
