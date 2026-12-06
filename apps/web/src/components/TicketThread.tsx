@@ -7,7 +7,7 @@ import { formatMessageTimestamp } from '@/lib/formatMessageTimestamp';
 
 function systemMessageStyle(body: string) {
   if (body.startsWith('Ticket reopened')) {
-    return { icon: RotateCcw, className: 'bg-accent-soft text-accent' };
+    return { icon: RotateCcw, className: 'bg-primary/15 text-link' };
   }
   if (body.startsWith('Ticket closed')) {
     return { icon: XCircle, className: 'bg-danger-soft text-danger' };

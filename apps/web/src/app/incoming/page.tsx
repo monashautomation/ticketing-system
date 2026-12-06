@@ -43,7 +43,7 @@ function TicketTable({ tickets }: { tickets: Awaited<ReturnType<typeof listTicke
               <tr key={ticket.id} className={overdue ? 'bg-danger-soft' : undefined}>
                 <td className={`${tableCell} text-text-secondary font-mono text-xs`}>{ticket.incidentNumber}</td>
                 <td className={tableCell}>
-                  <Link href={`/t/${ticket.id}`} className="font-medium text-text hover:text-accent">
+                  <Link href={`/t/${ticket.id}`} className="font-medium text-text hover:text-link">
                     {ticket.title}
                   </Link>
                 </td>
@@ -108,7 +108,7 @@ export default async function IncomingTicketsPage() {
             {myGroups.map((group, index) => (
               <span key={group.id}>
                 {index > 0 && ', '}
-                <Link href={`/groups/${group.id}/fields`} className="text-accent hover:underline">
+                <Link href={`/groups/${group.id}/fields`} className="text-link hover:underline">
                   {group.name}
                 </Link>
               </span>

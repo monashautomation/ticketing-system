@@ -116,7 +116,7 @@ export function TicketAttachments({
                 href={`/api/attachments/${attachment.id}`}
                 target={isImage ? '_blank' : undefined}
                 rel={isImage ? 'noopener noreferrer' : undefined}
-                className="flex min-w-0 items-center gap-2 text-text transition-colors hover:text-accent"
+                className="flex min-w-0 items-center gap-2 text-text transition-colors hover:text-link"
               >
                 {isImage && (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -126,7 +126,7 @@ export function TicketAttachments({
                     width={40}
                     height={40}
                     loading="lazy"
-                    className="h-10 w-10 shrink-0 rounded border border-border object-cover"
+                    className="h-10 w-10 shrink-0 rounded-sm border border-border object-cover"
                   />
                 )}
                 <span className="truncate">{attachment.fileName}</span>

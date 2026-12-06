@@ -24,7 +24,7 @@ export default async function AdminSettingsPage() {
         </div>
         <p className={`mb-4 ${mutedText}`}>
           Admin channel -- used for tickets marked &quot;unsure&quot; (routed to admins only, not to any team).
-          Manage per-team channels on the <Link href="/admin/ticket-groups" className="text-accent hover:underline">Ticket
+          Manage per-team channels on the <Link href="/admin/ticket-groups" className="text-link hover:underline">Ticket
           Groups</Link> page.
         </p>
         <DiscordSettingsForm

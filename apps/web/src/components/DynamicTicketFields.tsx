@@ -51,7 +51,7 @@ function CustomFieldInput({ field, value, onChange }: CustomFieldInputProps) {
           type="checkbox"
           checked={value === true}
           onChange={(e) => onChange(field.id, e.target.checked)}
-          className="h-4 w-4 rounded border-border accent-accent"
+          className="h-4 w-4 rounded-sm border-border accent-primary"
         />
         {field.label}
         {requiredMark}

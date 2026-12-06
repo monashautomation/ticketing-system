@@ -84,7 +84,7 @@ function TicketTable({
                   {ticket.incidentNumber}
                 </td>
                 <td className={tableCell}>
-                  <Link href={`/t/${ticket.id}`} className="font-medium text-text hover:text-accent">
+                  <Link href={`/t/${ticket.id}`} className="font-medium text-text hover:text-link">
                     {ticket.title}
                   </Link>
                 </td>

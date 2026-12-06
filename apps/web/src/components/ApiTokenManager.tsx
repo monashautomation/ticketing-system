@@ -129,11 +129,11 @@ export function ApiTokenManager({ isAdmin }: { isAdmin: boolean }) {
       {error && <p className={`${errorText} mb-4`}>{error}</p>}
 
       {createdSecret && (
-        <div className="mb-6 rounded-lg border border-accent bg-panel p-4">
+        <div className="mb-6 rounded-lg border border-primary bg-panel p-4">
           <p className="mb-2 text-sm font-medium text-text">
             Your new token — copy it now, it will not be shown again:
           </p>
-          <code className="block break-all rounded-md bg-elevated p-3 text-sm text-accent">
+          <code className="block break-all rounded-md bg-elevated p-3 text-sm text-link">
             {createdSecret}
           </code>
         </div>

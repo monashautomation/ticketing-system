@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { MaLogo } from '@monashautomation/ui/ma-logo';
 import Link from "next/link";
 import { ChevronRight, Inbox, ShieldCheck } from "lucide-react";
 import { getCurrentSession } from "@/lib/session";
@@ -42,14 +42,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
 
                 <div className="w-full max-w-sm animate-fade-in-up">
                     <div className={signInBrand}>
-                        <Image
-                            src="/branding/logo-horizontal.png"
-                            alt="Monash Automation"
-                            width={220}
-                            height={47}
-                            priority
-                            className="h-9 w-auto"
-                        />
+                        <MaLogo className="h-9 w-auto" />
                         <p className={signInEyebrow}>Ticketing System</p>
                     </div>
 
