@@ -60,7 +60,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
                         </p>
 
                         <div className="mt-6">
-                            <SignInButton size="lg" callbackUrl={safeCallbackUrl} />
+                            <SignInButton size="lg" callbackUrl={safeCallbackUrl} auto />
                         </div>
 
                         <p className={signInFootnote}>
