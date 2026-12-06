@@ -95,9 +95,11 @@ export async function AppHeader() {
                 {initials(session.user.name)}
               </span>
               <span className={avatarName}>{session.user.name}</span>
-              <a href={ALL_APPS_URL} className={navLink}>
-                All apps
-              </a>
+              <ma-app-switcher>
+                <a href={ALL_APPS_URL} className={navLink}>
+                  All apps
+                </a>
+              </ma-app-switcher>
               <LogoutButton />
             </>
           ) : (
