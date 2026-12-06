@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getCurrentSession } from '@/lib/session';
-import { AppHeader } from '@/components/AppHeader';
 import { getTicketMetrics } from '@/server/tickets';
 import {
   backLink,
@@ -44,8 +43,7 @@ export default async function AdminMetricsPage() {
 
   return (
     <>
-      <AppHeader />
-      <main className={page}>
+      <div className={page}>
         <div className={pageHeader}>
           <h1 className={pageTitle}>Ticket Metrics</h1>
           <Link href="/admin" className={backLink}>
@@ -85,7 +83,7 @@ export default async function AdminMetricsPage() {
             </tbody>
           </table>
         </div>
-      </main>
+      </div>
     </>
   );
 }

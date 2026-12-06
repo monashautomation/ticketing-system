@@ -7,7 +7,6 @@ import { env } from '@/lib/env';
 import { getTicketGroupOr404, isTicketGroupMember } from '@/server/ticketGroups';
 import { getGoogleServiceAccountEmail } from '@/lib/googleServiceAccount';
 import { getNotionBotName } from '@/server/ticketExportSenders';
-import { AppHeader } from '@/components/AppHeader';
 import { TicketGroupExportEditor } from '@/components/TicketGroupExportEditor';
 import { backLink, mutedText, page, pageHeader, pageTitle } from '@/lib/styles';
 
@@ -45,8 +44,7 @@ export default async function GroupExportPage({ params }: PageProps) {
 
   return (
     <>
-      <AppHeader />
-      <main className={page}>
+      <div className={page}>
         <div className={pageHeader}>
           <h1 className={pageTitle}>{group.name} — Export</h1>
           <div className="flex items-center gap-4">
@@ -73,7 +71,7 @@ export default async function GroupExportPage({ params }: PageProps) {
           lastNotionJob={lastNotionJob}
           lastSheetsJob={lastSheetsJob}
         />
-      </main>
+      </div>
     </>
   );
 }

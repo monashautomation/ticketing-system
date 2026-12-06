@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ChevronRight, Inbox, ShieldCheck } from "lucide-react";
 import { getCurrentSession } from "@/lib/session";
 import { groupTicketsByStatus, listTicketsForUser } from "@/server/tickets";
-import { AppHeader } from "@/components/AppHeader";
 import { NewTicketForm } from "@/components/NewTicketForm";
 import { SignInButton } from "@/components/SignInButton";
 import { sanitizeCallbackUrl } from "@/lib/callbackUrl";
@@ -36,7 +35,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
         const safeCallbackUrl = sanitizeCallbackUrl(callbackUrl);
 
         return (
-            <main className={signInPage}>
+            <div className={signInPage}>
                 <div className={signInGlow} aria-hidden="true" />
                 <div className={signInGrid} aria-hidden="true" />
 
@@ -62,7 +61,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
                         </p>
                     </div>
                 </div>
-            </main>
+            </div>
         );
     }
 
@@ -72,8 +71,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
 
     return (
         <>
-            <AppHeader />
-            <main className={page}>
+            <div className={page}>
                 <div className={pageHeader}>
                     <h1 className={pageTitle}>Your Tickets</h1>
                 </div>
@@ -105,7 +103,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
                         </ul>
                     </details>
                 )}
-            </main>
+            </div>
         </>
     );
 }

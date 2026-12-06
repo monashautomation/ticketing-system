@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getCurrentSession } from '@/lib/session';
-import { AppHeader } from '@/components/AppHeader';
 import { groupTicketsByStatus, isOverdue, listTicketsForGroupQueue } from '@/server/tickets';
 import { listTicketGroupsForUser } from '@/server/ticketGroups';
 import {
@@ -96,8 +95,7 @@ export default async function IncomingTicketsPage() {
 
   return (
     <>
-      <AppHeader />
-      <main className={pageWide}>
+      <div className={pageWide}>
         <div className={pageHeader}>
           <h1 className={pageTitle}>Incoming Tickets</h1>
         </div>
@@ -134,7 +132,7 @@ export default async function IncomingTicketsPage() {
             <TicketTable tickets={closedOrResolved} />
           </details>
         </div>
-      </main>
+      </div>
     </>
   );
 }

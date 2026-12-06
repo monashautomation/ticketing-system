@@ -8,7 +8,6 @@ import {
   type TicketStatus,
 } from '@ticketing/shared';
 import { getCurrentSession } from '@/lib/session';
-import { AppHeader } from '@/components/AppHeader';
 import {
   groupTicketsByStatus,
   isOverdue,
@@ -166,8 +165,7 @@ export default async function AdminQueuePage({ searchParams }: PageProps) {
 
   return (
     <>
-      <AppHeader />
-      <main className={pageWide}>
+      <div className={pageWide}>
         <div className={pageHeader}>
           <h1 className={pageTitle}>Admin Ticket Queue</h1>
         </div>
@@ -233,7 +231,7 @@ export default async function AdminQueuePage({ searchParams }: PageProps) {
             <TicketTable tickets={closedOrResolved} />
           </details>
         </div>
-      </main>
+      </div>
     </>
   );
 }

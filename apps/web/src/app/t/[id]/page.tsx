@@ -6,7 +6,6 @@ import { canManageTicket, canViewTicket, getTicketOr404, isOverdue, verifyTicket
 import { markTicketNotificationsRead } from '@/server/notifications';
 import { listTags } from '@/server/tags';
 import { listTicketGroups } from '@/server/ticketGroups';
-import { AppHeader } from '@/components/AppHeader';
 import { TicketThread } from '@/components/TicketThread';
 import { AdminTicketControls } from '@/components/AdminTicketControls';
 import { TicketAttachments } from '@/components/TicketAttachments';
@@ -57,8 +56,7 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
 
   return (
     <>
-      <AppHeader />
-      <main className={page}>
+      <div className={page}>
       <Link href="/" className={`${backLink} mb-6`}>
         ← Back to tickets
       </Link>
@@ -168,7 +166,7 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
         initialMessages={visibleMessages}
         canAddInternalNote={isAdmin}
       />
-      </main>
+      </div>
     </>
   );
 }

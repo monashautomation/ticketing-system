@@ -1,5 +1,4 @@
 import { listPublicMaintenanceEvents } from '@/server/maintenance';
-import { AppHeader } from '@/components/AppHeader';
 import { badgeSuccess, badgeWarning, card, mutedText, page } from '@/lib/styles';
 
 const STATUS_LABEL: Record<string, string> = {
@@ -15,8 +14,7 @@ export default async function StatusPage() {
 
   return (
     <>
-      <AppHeader />
-      <main className={page}>
+      <div className={page}>
         <h1 className="mb-8 text-2xl font-semibold tracking-tight text-text">System Status</h1>
         <ul className="flex flex-col gap-4">
           {events.map((event) => (
@@ -36,7 +34,7 @@ export default async function StatusPage() {
           ))}
           {events.length === 0 && <p className={mutedText}>No incidents to report.</p>}
         </ul>
-      </main>
+      </div>
     </>
   );
 }
