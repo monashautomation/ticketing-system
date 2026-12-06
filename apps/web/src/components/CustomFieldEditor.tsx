@@ -94,7 +94,7 @@ export function CustomFieldEditor({
                 type="checkbox"
                 checked={field.required}
                 onChange={(e) => onChange({ ...field, required: e.target.checked })}
-                className="h-4 w-4 rounded border-border accent-accent"
+                className="h-4 w-4 rounded-sm border-border accent-primary"
               />
               Required
             </label>

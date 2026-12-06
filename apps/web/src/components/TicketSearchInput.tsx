@@ -33,11 +33,11 @@ const MAX_SUGGESTIONS = 6;
 // Reuses the app's four semantic colors across seven token types -- distinguishing typed
 // tokens from free text matters more here than a unique hue per type.
 const TOKEN_COLOR_CLASS: Record<SearchTokenType, string> = {
-  submitter: 'text-accent',
+  submitter: 'text-link',
   cced: 'text-success',
   assigned: 'text-warning',
   tag: 'text-danger',
-  status: 'text-accent',
+  status: 'text-link',
   priority: 'text-warning',
   type: 'text-success',
 };
@@ -207,7 +207,7 @@ export function TicketSearchInput({ defaultValue, tags, admins }: TicketSearchIn
         onClick={handleSelectionChange}
         onKeyUp={handleSelectionChange}
         onBlur={() => setTimeout(() => setPending(null), 150)}
-        className="absolute inset-0 h-full w-full bg-transparent px-2 py-1.5 text-sm leading-5 text-transparent caret-text outline-none focus:border-accent"
+        className="absolute inset-0 h-full w-full bg-transparent px-2 py-1.5 text-sm leading-5 text-transparent caret-text outline-hidden focus:border-primary"
         autoComplete="off"
       />
       {pending && localSuggestions.length > 0 && (

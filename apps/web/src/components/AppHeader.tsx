@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { MaLogo } from '@monashautomation/ui/ma-logo';
 import Link from 'next/link';
 import { BarChart3, Inbox, KeyRound, LayoutList, Settings, Tag as TagIcon, Ticket, Users } from 'lucide-react';
 import { getCurrentSession } from '@/lib/session';
@@ -34,14 +34,7 @@ export async function AppHeader() {
     <header className={headerBar}>
       <div className={headerInner}>
         <Link href="/" className={headerLogo}>
-          <Image
-            src="/branding/logo-horizontal.png"
-            alt="Monash Automation"
-            width={160}
-            height={34}
-            priority
-            className="h-7 w-auto"
-          />
+          <MaLogo className="h-7 w-auto" />
         </Link>
 
         {session && (

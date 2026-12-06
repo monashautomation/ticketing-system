@@ -184,7 +184,7 @@ export function TicketGroupFieldsEditor({ groupId, groupName, initialFormConfig 
                   type="checkbox"
                   checked={cfg.shown}
                   onChange={(e) => updateStandard(key, { shown: e.target.checked })}
-                  className="h-4 w-4 rounded border-border accent-accent"
+                  className="h-4 w-4 rounded-sm border-border accent-primary"
                 />
                 Shown
               </label>
@@ -194,7 +194,7 @@ export function TicketGroupFieldsEditor({ groupId, groupName, initialFormConfig 
                     type="checkbox"
                     checked={cfg.required}
                     onChange={(e) => updateStandard(key, { required: e.target.checked })}
-                    className="h-4 w-4 rounded border-border accent-accent"
+                    className="h-4 w-4 rounded-sm border-border accent-primary"
                   />
                   Required
                 </label>

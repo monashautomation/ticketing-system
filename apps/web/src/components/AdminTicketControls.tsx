@@ -289,7 +289,7 @@ export function AdminTicketControls({
           {selectedAssignees.map((admin) => (
             <span
               key={admin.id}
-              className="inline-flex items-center gap-1.5 rounded-full border border-accent bg-accent px-3 py-1 text-xs font-medium text-white"
+              className="inline-flex items-center gap-1.5 rounded-full border border-primary bg-primary px-3 py-1 text-xs font-medium text-primary-foreground"
             >
               {admin.name}
               <button

@@ -182,7 +182,7 @@ function ValueInput({
                 type="button"
                 aria-pressed={active}
                 className={`rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors ${
-                  active ? 'border-accent bg-accent-soft text-accent' : 'border-border text-text-secondary hover:border-border-strong'
+                  active ? 'border-primary bg-primary/15 text-link' : 'border-border text-text-secondary hover:border-border-strong'
                 }`}
                 onClick={() =>
                   onChange({

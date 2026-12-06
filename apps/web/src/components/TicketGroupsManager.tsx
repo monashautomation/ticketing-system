@@ -178,7 +178,7 @@ export function TicketGroupsManager({ initialGroups, authentikGroupNames }: Tick
                   aria-pressed={selected}
                   className={
                     selected
-                      ? 'rounded-full border border-accent bg-accent-soft px-3 py-1 text-xs font-medium text-accent transition-colors'
+                      ? 'rounded-full border border-primary bg-primary/15 px-3 py-1 text-xs font-medium text-link transition-colors'
                       : 'rounded-full border border-border px-3 py-1 text-xs font-medium text-text-secondary transition-colors hover:border-border-strong hover:text-text'
                   }
                 >

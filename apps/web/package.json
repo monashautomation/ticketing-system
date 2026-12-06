@@ -13,6 +13,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1083.0",
     "@aws-sdk/s3-request-presigner": "^3.1083.0",
+    "@monashautomation/ui": "github:monashautomation/ma-app-ui#2ad5fdc3303ff58a250b422e45de05761309899d",
     "@ticketing/db": "workspace:*",
     "@ticketing/shared": "workspace:*",
     "better-auth": "^1.1.0",
@@ -25,14 +26,14 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "autoprefixer": "^10.4.20",
     "eslint": "^8.57.0",
     "eslint-config-next": "^15.1.0",
     "postcss": "^8.4.49",
-    "tailwindcss": "^3.4.17",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"
   }
