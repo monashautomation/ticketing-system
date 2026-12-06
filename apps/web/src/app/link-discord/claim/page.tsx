@@ -1,7 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import { getCurrentSession } from '@/lib/session';
 import { claimDiscordAccount, previewDiscordClaim } from '@/server/tickets';
-import { AppHeader } from '@/components/AppHeader';
 import { DiscordClaimRedirect } from '@/components/DiscordClaimRedirect';
 import { buttonPrimary, errorText, mutedText, pageNarrow } from '@/lib/styles';
 
@@ -18,13 +17,12 @@ export default async function DiscordClaimPage({ searchParams }: ClaimPageProps)
   if (!session) {
     return (
       <>
-        <AppHeader />
-        <main className={pageNarrow}>
+        <div className={pageNarrow}>
           <h1 className="mb-2 text-xl font-semibold tracking-tight text-text">
             Linking your Discord account
           </h1>
           <DiscordClaimRedirect callbackURL={`/link-discord/claim?token=${token}`} />
-        </main>
+        </div>
       </>
     );
   }
@@ -33,15 +31,14 @@ export default async function DiscordClaimPage({ searchParams }: ClaimPageProps)
   if (!preview) {
     return (
       <>
-        <AppHeader />
-        <main className={pageNarrow}>
+        <div className={pageNarrow}>
           <h1 className="mb-2 text-xl font-semibold tracking-tight text-text">
             Couldn&apos;t link your Discord account
           </h1>
           <p className={errorText}>
             This link has expired. Open a new ticket from Discord to get a fresh one.
           </p>
-        </main>
+        </div>
       </>
     );
   }
@@ -60,8 +57,7 @@ export default async function DiscordClaimPage({ searchParams }: ClaimPageProps)
 
   return (
     <>
-      <AppHeader />
-      <main className={pageNarrow}>
+      <div className={pageNarrow}>
         <h1 className="mb-2 text-xl font-semibold tracking-tight text-text">
           Link your Discord account?
         </h1>
@@ -75,7 +71,7 @@ export default async function DiscordClaimPage({ searchParams }: ClaimPageProps)
             Link account and view ticket
           </button>
         </form>
-      </main>
+      </div>
     </>
   );
 }

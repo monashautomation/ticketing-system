@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getCurrentSession } from '@/lib/session';
-import { AppHeader } from '@/components/AppHeader';
 import { getDiscordSettings } from '@/server/discordSettings';
 import { DiscordSettingsForm } from '@/components/DiscordSettingsForm';
 import { backLink, mutedText, page, pageHeader, pageTitle } from '@/lib/styles';
@@ -14,8 +13,7 @@ export default async function AdminSettingsPage() {
 
   return (
     <>
-      <AppHeader />
-      <main className={page}>
+      <div className={page}>
         <div className={pageHeader}>
           <h1 className={pageTitle}>Discord Notification Settings</h1>
           <Link href="/admin" className={backLink}>
@@ -31,7 +29,7 @@ export default async function AdminSettingsPage() {
           newTicketChannelId={settings?.newTicketChannelId ?? ''}
           unassignedAlertChannelId={settings?.unassignedAlertChannelId ?? ''}
         />
-      </main>
+      </div>
     </>
   );
 }

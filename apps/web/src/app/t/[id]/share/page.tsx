@@ -1,7 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import { getCurrentSession } from '@/lib/session';
 import { previewTicketShareLink, redeemTicketShareLink } from '@/server/tickets';
-import { AppHeader } from '@/components/AppHeader';
 import { DiscordClaimRedirect } from '@/components/DiscordClaimRedirect';
 import { errorText, pageNarrow } from '@/lib/styles';
 
@@ -20,11 +19,10 @@ export default async function TicketSharePage({ params, searchParams }: SharePag
   if (!session) {
     return (
       <>
-        <AppHeader />
-        <main className={pageNarrow}>
+        <div className={pageNarrow}>
           <h1 className="mb-2 text-xl font-semibold tracking-tight text-text">Opening shared ticket</h1>
           <DiscordClaimRedirect callbackURL={`/t/${id}/share?token=${token}`} />
-        </main>
+        </div>
       </>
     );
   }
@@ -33,15 +31,14 @@ export default async function TicketSharePage({ params, searchParams }: SharePag
   if (!preview) {
     return (
       <>
-        <AppHeader />
-        <main className={pageNarrow}>
+        <div className={pageNarrow}>
           <h1 className="mb-2 text-xl font-semibold tracking-tight text-text">
             Couldn&apos;t open this link
           </h1>
           <p className={errorText}>
             This share link has expired. Ask the ticket owner to share it again.
           </p>
-        </main>
+        </div>
       </>
     );
   }

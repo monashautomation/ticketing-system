@@ -1,22 +1,12 @@
-import { MaLogo } from '@monashautomation/ui/ma-logo';
-import Link from 'next/link';
+import { AppShell } from '@monashautomation/ui/app-shell';
 import { BarChart3, Inbox, KeyRound, LayoutList, Settings, Tag as TagIcon, Ticket, Users } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { AppFrameClient, type FrameItem } from '@/components/AppFrameClient';
+import { LogoutButton } from '@/components/LogoutButton';
+import { NotificationBell } from '@/components/NotificationBell';
+import { ALL_APPS_URL } from '@/lib/allApps';
 import { getCurrentSession } from '@/lib/session';
 import { listTicketGroupsForUser } from '@/server/ticketGroups';
-import { SignInButton } from '@/components/SignInButton';
-import { LogoutButton } from '@/components/LogoutButton';
-import { ALL_APPS_URL } from '@/lib/allApps';
-import { NotificationBell } from '@/components/NotificationBell';
-import {
-  avatarCircle,
-  avatarName,
-  headerAccount,
-  headerBar,
-  headerInner,
-  headerLogo,
-  headerNav,
-  navLink,
-} from '@/lib/styles';
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -25,81 +15,63 @@ function initials(name: string): string {
   return `${parts[0]![0]}${parts[parts.length - 1]![0]}`;
 }
 
-export async function AppHeader() {
+const apps = (
+  <ma-app-switcher>
+    <a href={ALL_APPS_URL} className="text-sm text-muted-foreground no-underline hover:text-foreground">
+      All apps
+    </a>
+  </ma-app-switcher>
+);
+
+/**
+ * The shared Monash Automation frame around every page: the same top bar as every MA app
+ * (logo and app name top-left; Help, Apps and you top-right) and, when signed in, Tickets'
+ * side menu under it. Signed out, just the top bar.
+ */
+export async function AppFrame({ children }: { children: ReactNode }) {
   const session = await getCurrentSession();
-  const role = session?.user.role as 'user' | 'admin' | undefined;
-  const myGroups = session ? await listTicketGroupsForUser(session.user.id) : [];
+  if (!session) {
+    return (
+      <AppShell appName="Tickets" apps={apps}>
+        {children}
+      </AppShell>
+    );
+  }
+  const isAdmin = session.user.role === 'admin';
+  const myGroups = await listTicketGroupsForUser(session.user.id);
+
+  const daily: FrameItem[] = [
+    { label: 'My tickets', href: '/', icon: <Ticket aria-hidden />, exact: true },
+    ...(myGroups.length > 0 ? [{ label: 'Incoming', href: '/incoming', icon: <Inbox aria-hidden /> }] : []),
+    { label: 'API tokens', href: '/api-tokens', icon: <KeyRound aria-hidden /> },
+  ];
+  const admin: FrameItem[] = isAdmin
+    ? [
+        { label: 'Admin queue', href: '/admin', icon: <LayoutList aria-hidden />, exact: true },
+        { label: 'Metrics', href: '/admin/metrics', icon: <BarChart3 aria-hidden /> },
+        { label: 'Tags', href: '/admin/tags', icon: <TagIcon aria-hidden /> },
+        { label: 'Groups', href: '/admin/ticket-groups', icon: <Users aria-hidden /> },
+        { label: 'Settings', href: '/admin/settings', icon: <Settings aria-hidden /> },
+      ]
+    : [];
+
+  const user = (
+    <div className="flex items-center gap-1 sm:gap-2">
+      <NotificationBell />
+      <span
+        aria-hidden
+        className="grid size-8 place-items-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground"
+      >
+        {initials(session.user.name)}
+      </span>
+      <span className="hidden max-w-40 truncate text-sm md:inline">{session.user.name}</span>
+      <LogoutButton />
+    </div>
+  );
 
   return (
-    <header className={headerBar}>
-      <div className={headerInner}>
-        <Link href="/" className={headerLogo}>
-          <MaLogo className="h-7 w-auto" />
-        </Link>
-
-        {session && (
-          <nav className={headerNav}>
-            <Link href="/" className={`${navLink} inline-flex items-center gap-1.5`}>
-              <Ticket className="h-4 w-4" />
-              My Tickets
-            </Link>
-            {myGroups.length > 0 && (
-              <Link href="/incoming" className={`${navLink} inline-flex items-center gap-1.5`}>
-                <Inbox className="h-4 w-4" />
-                Incoming
-              </Link>
-            )}
-            <Link href="/api-tokens" className={`${navLink} inline-flex items-center gap-1.5`}>
-              <KeyRound className="h-4 w-4" />
-              API Tokens
-            </Link>
-            {role === 'admin' && (
-              <>
-                <Link href="/admin" className={`${navLink} inline-flex items-center gap-1.5`}>
-                  <LayoutList className="h-4 w-4" />
-                  Admin Queue
-                </Link>
-                <Link href="/admin/metrics" className={`${navLink} inline-flex items-center gap-1.5`}>
-                  <BarChart3 className="h-4 w-4" />
-                  Metrics
-                </Link>
-                <Link href="/admin/tags" className={`${navLink} inline-flex items-center gap-1.5`}>
-                  <TagIcon className="h-4 w-4" />
-                  Tags
-                </Link>
-                <Link href="/admin/ticket-groups" className={`${navLink} inline-flex items-center gap-1.5`}>
-                  <Users className="h-4 w-4" />
-                  Groups
-                </Link>
-                <Link href="/admin/settings" className={`${navLink} inline-flex items-center gap-1.5`}>
-                  <Settings className="h-4 w-4" />
-                  Settings
-                </Link>
-              </>
-            )}
-          </nav>
-        )}
-
-        <div className={headerAccount}>
-          {session ? (
-            <>
-              <NotificationBell />
-              <span className={`${avatarCircle} transition-transform hover:scale-105`}>
-                {initials(session.user.name)}
-              </span>
-              <span className={avatarName}>{session.user.name}</span>
-              <ma-app-switcher>
-                <a href={ALL_APPS_URL} className={navLink}>
-                  All apps
-                </a>
-              </ma-app-switcher>
-              <LogoutButton />
-            </>
-          ) : (
-            <SignInButton />
-          )}
-        </div>
-      </div>
-    </header>
+    <AppFrameClient daily={daily} admin={admin} user={user} apps={apps}>
+      {children}
+    </AppFrameClient>
   );
 }

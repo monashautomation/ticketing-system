@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getCurrentSession } from '@/lib/session';
-import { AppHeader } from '@/components/AppHeader';
 import { listTicketGroups } from '@/server/ticketGroups';
 import { fetchAuthentikGroupNames } from '@/lib/authentikSync';
 import { TicketGroupsManager } from '@/components/TicketGroupsManager';
@@ -18,8 +17,7 @@ export default async function AdminTicketGroupsPage() {
 
   return (
     <>
-      <AppHeader />
-      <main className={page}>
+      <div className={page}>
         <div className={pageHeader}>
           <h1 className={pageTitle}>Ticket Groups</h1>
           <Link href="/admin" className={backLink}>
@@ -31,7 +29,7 @@ export default async function AdminTicketGroupsPage() {
           refreshes automatically (~every 15 minutes).
         </p>
         <TicketGroupsManager initialGroups={groups} authentikGroupNames={authentikGroupNames} />
-      </main>
+      </div>
     </>
   );
 }

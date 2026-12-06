@@ -3,7 +3,6 @@ import { notFound, redirect } from 'next/navigation';
 import type { GroupFormConfig } from '@ticketing/shared';
 import { getCurrentSession } from '@/lib/session';
 import { getTicketGroupOr404, isTicketGroupMember } from '@/server/ticketGroups';
-import { AppHeader } from '@/components/AppHeader';
 import { TicketGroupFieldsEditor } from '@/components/TicketGroupFieldsEditor';
 import { backLink, mutedText, page, pageHeader, pageTitle } from '@/lib/styles';
 
@@ -27,8 +26,7 @@ export default async function GroupFieldsPage({ params }: PageProps) {
 
   return (
     <>
-      <AppHeader />
-      <main className={page}>
+      <div className={page}>
         <div className={pageHeader}>
           <h1 className={pageTitle}>{group.name} — Fields</h1>
           <div className="flex items-center gap-4">
@@ -49,7 +47,7 @@ export default async function GroupFieldsPage({ params }: PageProps) {
           groupName={group.name}
           initialFormConfig={group.formConfig as GroupFormConfig | null}
         />
-      </main>
+      </div>
     </>
   );
 }
