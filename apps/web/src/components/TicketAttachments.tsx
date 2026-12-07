@@ -1,9 +1,10 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Loader2, Paperclip, Trash2, Upload } from 'lucide-react';
 import { buttonGhost, cardTight, errorText, mutedText } from '@/lib/styles';
+import { imagesFromClipboard } from '@/lib/pastedFiles';
 import { uploadAttachment } from '@/lib/uploadAttachment';
 
 interface Attachment {
@@ -40,11 +41,11 @@ export function TicketAttachments({
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleUpload(file: File) {
+  async function handleUpload(...files: File[]) {
     setIsUploading(true);
     setError(null);
     try {
-      await uploadAttachment(ticketId, file);
+      for (const file of files) await uploadAttachment(ticketId, file);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed');
@@ -53,6 +54,19 @@ export function TicketAttachments({
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
   }
+
+  // A screenshot pasted anywhere on the ticket page is attached to the ticket. Text pastes
+  // (into the reply box, say) are left alone.
+  const uploadRef = useRef(handleUpload);
+  uploadRef.current = handleUpload;
+  useEffect(() => {
+    const onPaste = (event: ClipboardEvent) => {
+      const images = imagesFromClipboard(event.clipboardData);
+      if (images.length > 0) void uploadRef.current(...images);
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, []);
 
   async function handleDelete(attachmentId: string) {
     setDeletingId(attachmentId);
@@ -100,6 +114,7 @@ export function TicketAttachments({
         </label>
       </div>
 
+      <p className={`mb-2 ${mutedText}`}>Paste a screenshot (Ctrl+V or ⌘V) to attach it.</p>
       {error && <p className={`mb-2 ${errorText}`}>{error}</p>}
 
       <ul className="divide-y divide-border">
