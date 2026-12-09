@@ -50,6 +50,13 @@ export async function getDownloadUrl(storageKey: string, fileName: string): Prom
   return getSignedUrl(s3, command, { expiresIn: PRESIGNED_URL_TTL_SECONDS });
 }
 
+/** Stores bytes the server already has (e.g. images sent with a dashboard report). */
+export async function putObject(storageKey: string, body: Uint8Array, mimeType: string): Promise<void> {
+  await s3Internal.send(
+    new PutObjectCommand({ Bucket: env.s3Bucket, Key: storageKey, Body: body, ContentType: mimeType }),
+  );
+}
+
 export async function deleteObject(storageKey: string): Promise<void> {
   await s3Internal.send(new DeleteObjectCommand({ Bucket: env.s3Bucket, Key: storageKey }));
 }

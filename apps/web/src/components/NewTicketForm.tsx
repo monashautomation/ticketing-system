@@ -12,6 +12,7 @@ import {
   type TicketType,
 } from '@ticketing/shared';
 import { buttonGhost, buttonPrimary, card, errorText, input, label, mutedText, select as selectStyle } from '@/lib/styles';
+import { imagesFromClipboard } from '@/lib/pastedFiles';
 import { uploadAttachment } from '@/lib/uploadAttachment';
 import { OptionDropdown } from '@/components/OptionDropdown';
 import { DynamicTicketFields, type CustomFieldValues } from '@/components/DynamicTicketFields';
@@ -104,9 +105,16 @@ export function NewTicketForm() {
     setSelectedCc((prev) => prev.filter((c) => c.id !== id));
   }
 
-  function addFiles(files: FileList | null) {
+  function addFiles(files: FileList | File[] | null) {
     if (!files) return;
     setPendingFiles((prev) => [...prev, ...Array.from(files)]);
+  }
+
+  // Paste a screenshot anywhere in the form and it's attached (text pastes are untouched).
+  function handlePaste(event: React.ClipboardEvent) {
+    if (!showAttachments) return;
+    const images = imagesFromClipboard(event.clipboardData);
+    if (images.length > 0) addFiles(images);
   }
 
   function removeFile(index: number) {
@@ -155,7 +163,7 @@ export function NewTicketForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className={`${card} flex flex-col gap-4`}>
+    <form onSubmit={handleSubmit} onPaste={handlePaste} className={`${card} flex flex-col gap-4`}>
       <input
         className={input}
         placeholder="Title"
@@ -263,6 +271,7 @@ export function NewTicketForm() {
       {showAttachments && (
         <div className={label}>
           Attachments
+          <span className={mutedText}>Paste a screenshot (Ctrl+V or ⌘V) or add files.</span>
           <label className={`${buttonGhost} w-fit cursor-pointer border border-border`}>
             Add files
             <input
@@ -279,8 +288,9 @@ export function NewTicketForm() {
           {pendingFiles.length > 0 && (
             <ul className="flex flex-col gap-1">
               {pendingFiles.map((file, index) => (
-                <li key={`${file.name}-${index}`} className="flex items-center justify-between text-sm text-text-secondary">
-                  <span className="truncate">{file.name}</span>
+                <li key={`${file.name}-${index}`} className="flex items-center justify-between gap-2 text-sm text-text-secondary">
+                  {file.type.startsWith('image/') ? <FileThumb file={file} /> : null}
+                  <span className="min-w-0 flex-1 truncate">{file.name}</span>
                   <button
                     type="button"
                     onClick={() => removeFile(index)}
@@ -312,4 +322,18 @@ export function NewTicketForm() {
       </button>
     </form>
   );
+}
+
+/** A small preview of an image about to be attached. */
+function FileThumb({ file }: { file: File }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    const objectUrl = URL.createObjectURL(file);
+    setUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
+  return url ? (
+    // eslint-disable-next-line @next/next/no-img-element -- a local blob preview, not a page image
+    <img src={url} alt="" className="size-12 shrink-0 rounded border border-border object-cover" />
+  ) : null;
 }

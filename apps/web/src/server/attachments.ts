@@ -1,7 +1,7 @@
 import { prisma } from '@ticketing/db';
 import type { RequestUploadInput } from '@ticketing/shared';
 import { ForbiddenError, NotFoundError } from '@/lib/errors';
-import { buildAttachmentKey, deleteObject, getDownloadUrl, getUploadUrl } from '@/lib/storage';
+import { buildAttachmentKey, deleteObject, getDownloadUrl, getUploadUrl, putObject } from '@/lib/storage';
 import { writeAuditLog } from '@/server/audit';
 import { notifyAttachmentAdded } from '@/server/notifications';
 import { recordTicketHistory } from '@/server/ticketHistory';
@@ -43,6 +43,39 @@ export async function requestAttachmentUpload(
   }
 
   return { attachment, uploadUrl };
+}
+
+/**
+ * Attaches images the server received with a new ticket (the dashboard's "Report a problem"),
+ * stored straight away rather than through a browser upload. No notification: the people
+ * told about the new ticket see them on it.
+ */
+export async function storeTicketImages(
+  ticketId: string,
+  uploadedById: string,
+  images: { fileName: string; mimeType: string; bytes: Uint8Array }[],
+) {
+  for (const image of images) {
+    const storageKey = buildAttachmentKey(ticketId, image.fileName);
+    await putObject(storageKey, image.bytes, image.mimeType);
+    await prisma.ticketAttachment.create({
+      data: {
+        ticketId,
+        uploadedById,
+        fileName: image.fileName,
+        mimeType: image.mimeType,
+        sizeBytes: image.bytes.byteLength,
+        storageKey,
+      },
+    });
+  }
+  if (images.length > 0) {
+    await recordTicketHistory(
+      ticketId,
+      uploadedById,
+      images.map((i) => ({ field: 'attachment', action: 'added', toValue: i.fileName })),
+    );
+  }
 }
 
 export async function getAttachmentDownloadUrl(attachmentId: string) {
