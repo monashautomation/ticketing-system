@@ -13,7 +13,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1083.0",
     "@aws-sdk/s3-request-presigner": "^3.1083.0",
-    "@monashautomation/ui": "github:monashautomation/ma-app-ui#bd21690f9fa8c0b7372c1dcb90618b25e7bf7be6",
+    "@monashautomation/ui": "github:monashautomation/ma-app-ui#5e312351bb762b62741044bb40be0a390ddf12b5",
     "@ticketing/db": "workspace:*",
     "@ticketing/shared": "workspace:*",
     "better-auth": "^1.1.0",
