@@ -52,8 +52,8 @@ importers:
         specifier: ^3.1083.0
         version: 3.1083.0
       '@monashautomation/ui':
-        specifier: github:monashautomation/ma-app-ui#794b89b085abfaca8d4e20bb448db29c450b963d
-        version: https://codeload.github.com/monashautomation/ma-app-ui/tar.gz/794b89b085abfaca8d4e20bb448db29c450b963d(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react-is@16.13.1)(react@19.2.7)(redux@5.0.1)(tailwindcss@4.3.5)
+        specifier: github:monashautomation/ma-app-ui#bd21690f9fa8c0b7372c1dcb90618b25e7bf7be6
+        version: https://codeload.github.com/monashautomation/ma-app-ui/tar.gz/bd21690f9fa8c0b7372c1dcb90618b25e7bf7be6(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react-is@16.13.1)(react@19.2.7)(redux@5.0.1)(tailwindcss@4.3.5)
       '@ticketing/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -877,9 +877,9 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@monashautomation/ui@https://codeload.github.com/monashautomation/ma-app-ui/tar.gz/794b89b085abfaca8d4e20bb448db29c450b963d':
-    resolution: {gitHosted: true, integrity: sha512-f7cpPaTERGngbMZvug/kpgMWCfXMNddrhSXJRRlr4IO8Rakae6wvStckyjlUskhI/bZGd1oLZWALGR08igSDdw==, tarball: https://codeload.github.com/monashautomation/ma-app-ui/tar.gz/794b89b085abfaca8d4e20bb448db29c450b963d}
-    version: 0.7.0
+  '@monashautomation/ui@https://codeload.github.com/monashautomation/ma-app-ui/tar.gz/bd21690f9fa8c0b7372c1dcb90618b25e7bf7be6':
+    resolution: {gitHosted: true, integrity: sha512-sbtqNP4KXS9MeRTLPGTHrTptr4TBONel9R1fMPqXrEJrqCbl71+4SJcmzLA+x50DqHRUhPezHZ6mw2hkVzId1w==, tarball: https://codeload.github.com/monashautomation/ma-app-ui/tar.gz/bd21690f9fa8c0b7372c1dcb90618b25e7bf7be6}
+    version: 0.8.0
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -4532,7 +4532,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.5.5
 
-  '@monashautomation/ui@https://codeload.github.com/monashautomation/ma-app-ui/tar.gz/794b89b085abfaca8d4e20bb448db29c450b963d(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react-is@16.13.1)(react@19.2.7)(redux@5.0.1)(tailwindcss@4.3.5)':
+  '@monashautomation/ui@https://codeload.github.com/monashautomation/ma-app-ui/tar.gz/bd21690f9fa8c0b7372c1dcb90618b25e7bf7be6(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react-is@16.13.1)(react@19.2.7)(redux@5.0.1)(tailwindcss@4.3.5)':
     dependencies:
       '@fontsource/blinker': 5.3.0
       '@radix-ui/react-alert-dialog': 1.2.2(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)

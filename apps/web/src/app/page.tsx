@@ -5,6 +5,7 @@ import { getCurrentSession } from "@/lib/session";
 import { groupTicketsByStatus, listTicketsForUser } from "@/server/tickets";
 import { NewTicketForm } from "@/components/NewTicketForm";
 import { SignInButton } from "@/components/SignInButton";
+import { AutoSignIn } from "@/components/AutoSignIn";
 import { sanitizeCallbackUrl } from "@/lib/callbackUrl";
 import {
     mutedText,
@@ -24,17 +25,18 @@ import {
 import { StatusPill } from "@/lib/ticketStatus";
 
 interface PageProps {
-    searchParams: Promise<{ callbackUrl?: string }>;
+    searchParams: Promise<{ callbackUrl?: string; signedout?: string; error?: string }>;
 }
 
 export default async function DashboardPage({ searchParams }: PageProps) {
     const session = await getCurrentSession();
 
     if (!session) {
-        const { callbackUrl } = await searchParams;
+        const { callbackUrl, signedout, error } = await searchParams;
         const safeCallbackUrl = sanitizeCallbackUrl(callbackUrl);
 
         return (
+            <AutoSignIn callbackUrl={safeCallbackUrl} autoStart={signedout === undefined && error === undefined}>
             <div className={signInPage}>
                 <div className={signInGlow} aria-hidden="true" />
                 <div className={signInGrid} aria-hidden="true" />
@@ -52,7 +54,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
                         </p>
 
                         <div className="mt-6">
-                            <SignInButton size="lg" callbackUrl={safeCallbackUrl} auto />
+                            <SignInButton size="lg" callbackUrl={safeCallbackUrl} />
                         </div>
 
                         <p className={signInFootnote}>
@@ -62,6 +64,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
                     </div>
                 </div>
             </div>
+            </AutoSignIn>
         );
     }
 
