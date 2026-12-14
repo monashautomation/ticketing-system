@@ -200,18 +200,19 @@ Deployments, so the schema is always migrated ahead of the new pods starting.
    (`ticketing-minio-init`) creates the bucket automatically on first sync.
 3. `kubectl apply -f argocd/application.yaml`
 
-**Ongoing deploys are automatic:** CI (`.github/workflows/ci.yml`) builds and
-pushes all three images on every merge to `main`, bumps the overlay's image
-tags (a GitOps commit), and ArgoCD picks up the change, runs the migration
-Job, then syncs the web/bot Deployments — no manual `kubectl apply` needed
-after the initial setup above.
+**Ongoing deploys:** on every merge to `main`, CI (`.github/workflows/ci.yml`)
+builds, scans, signs and pushes all three images through the platform's shared
+`build-image` workflow (central-platform-argocd), tagged `sha-<7 hex>` and
+`vYYYY.MM.DD-<run>`. Nothing is committed back to this repo: App Deploy (Kargo)
+in central-platform-argocd picks up the new `ticketing-web` build and, on
+Promote, pins all three images (same tag) in `apps/ticketing-system/app.yaml`;
+ArgoCD then runs the migration Job and syncs the web/bot Deployments.
 
-**Rolling back:** revert or fix-forward the GitOps commit that bumped the
-image tag in `deploy/overlays/prod/kustomization.yaml`; ArgoCD will sync to
-whatever that file points at. Note the migration Job only ever runs forward
-(`prisma migrate deploy`) — reverting the tag does **not** undo a schema
-migration. If a bad release included one, fix-forward with a new migration
-rather than reverting past it.
+**Rolling back:** promote the previous build in App Deploy (Kargo), or revert
+the promotion commit in central-platform-argocd. Note the migration Job only
+ever runs forward (`prisma migrate deploy`) — rolling back the image does
+**not** undo a schema migration. If a bad release included one, fix-forward
+with a new migration rather than reverting past it.
 
 ## Uptime Kuma setup
 
