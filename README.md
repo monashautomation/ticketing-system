@@ -201,9 +201,9 @@ Deployments, so the schema is always migrated ahead of the new pods starting.
 3. `kubectl apply -f argocd/application.yaml`
 
 **Ongoing deploys:** on every merge to `main`, CI (`.github/workflows/ci.yml`)
-builds, scans, signs and pushes all three images through the platform's shared
-`build-image` workflow (central-platform-argocd), tagged `sha-<7 hex>` and
-`vYYYY.MM.DD-<run>`. Nothing is committed back to this repo: App Deploy (Kargo)
+builds, Trivy-scans, pushes and cosign-signs all three images
+(`.github/workflows/image.yml`; pull requests build and scan only), tagged
+`sha-<7 hex>`, `sha-<full sha>` and `vYYYY.MM.DD-<run>`. Nothing is committed back to this repo: App Deploy (Kargo)
 in central-platform-argocd picks up the new `ticketing-web` build and, on
 Promote, pins all three images (same tag) in `apps/ticketing-system/app.yaml`;
 ArgoCD then runs the migration Job and syncs the web/bot Deployments.

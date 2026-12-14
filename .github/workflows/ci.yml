@@ -12,9 +12,9 @@ jobs:
   lint-typecheck-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: pnpm
@@ -25,10 +25,25 @@ jobs:
       - run: pnpm test
       - run: pnpm test:integration
 
-  # Images are built by the platform's shared workflow (scan, sign, sha-<7> + vYYYY.MM.DD-<run>
-  # tags, OCI annotations). Deploys are promoted by App Deploy (Kargo), not committed here.
-  # deploy: false - the platform deploy GitHub App isn't configured.
-  # Kargo watches ticketing-web and gives bot/migrate the same tag, so web is pushed last.
+  # Images: build + Trivy scan on every run (.github/workflows/image.yml). Only a push to main
+  # publishes to GHCR and signs; nothing commits image tags anywhere - App Deploy (Kargo) promotes.
+  image-scan:
+    needs: lint-typecheck-test
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: ghcr.io/monashautomation/ticketing-web, dockerfile: apps/web/Dockerfile }
+          - { image: ghcr.io/monashautomation/ticketing-bot, dockerfile: apps/bot/Dockerfile }
+          - { image: ghcr.io/monashautomation/ticketing-migrate, dockerfile: packages/db/Dockerfile }
+    uses: ./.github/workflows/image.yml
+    with:
+      image: ${{ matrix.image }}
+      dockerfile: ${{ matrix.dockerfile }}
+
   image-bot:
     needs: lint-typecheck-test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -36,13 +51,11 @@ jobs:
       contents: read
       packages: write
       id-token: write
-    uses: monashautomation/central-platform-argocd/.github/workflows/build-image.yml@ac0ca67fd01cc35be9ad4d862fed48518362feb2
+    uses: ./.github/workflows/image.yml
     with:
-      app: ticketing-system
-      context: .
-      dockerfile: apps/bot/Dockerfile
       image: ghcr.io/monashautomation/ticketing-bot
-      deploy: false
+      dockerfile: apps/bot/Dockerfile
+      publish: true
 
   image-migrate:
     needs: lint-typecheck-test
@@ -51,14 +64,13 @@ jobs:
       contents: read
       packages: write
       id-token: write
-    uses: monashautomation/central-platform-argocd/.github/workflows/build-image.yml@ac0ca67fd01cc35be9ad4d862fed48518362feb2
+    uses: ./.github/workflows/image.yml
     with:
-      app: ticketing-system
-      context: .
-      dockerfile: packages/db/Dockerfile
       image: ghcr.io/monashautomation/ticketing-migrate
-      deploy: false
+      dockerfile: packages/db/Dockerfile
+      publish: true
 
+  # Kargo watches ticketing-web and gives bot/migrate the same tag, so web is published last.
   image-web:
     needs: [image-bot, image-migrate]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -66,10 +78,8 @@ jobs:
       contents: read
       packages: write
       id-token: write
-    uses: monashautomation/central-platform-argocd/.github/workflows/build-image.yml@ac0ca67fd01cc35be9ad4d862fed48518362feb2
+    uses: ./.github/workflows/image.yml
     with:
-      app: ticketing-system
-      context: .
-      dockerfile: apps/web/Dockerfile
       image: ghcr.io/monashautomation/ticketing-web
-      deploy: false
+      dockerfile: apps/web/Dockerfile
+      publish: true
