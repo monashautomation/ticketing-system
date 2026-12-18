@@ -5,11 +5,11 @@ resources:
 - ../../base
 images:
 - name: ghcr.io/monashautomation/ticketing-bot
-  newTag: sha-71cffa1
+  newTag: sha-60169e0
 - name: ghcr.io/monashautomation/ticketing-migrate
-  newTag: sha-71cffa1
+  newTag: sha-60169e0
 - name: ghcr.io/monashautomation/ticketing-web
-  newTag: sha-71cffa1
+  newTag: sha-60169e0
 replicas:
 - count: 2
   name: ticketing-web
