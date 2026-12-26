@@ -1,8 +1,9 @@
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { getCurrentSession } from '@/lib/session';
 import { claimDiscordAccount, previewDiscordClaim } from '@/server/tickets';
+import { DiscordClaimForm } from '@/components/DiscordClaimForm';
 import { DiscordClaimRedirect } from '@/components/DiscordClaimRedirect';
-import { buttonPrimary, errorText, mutedText, pageNarrow } from '@/lib/styles';
+import { errorText, mutedText, pageNarrow } from '@/lib/styles';
 
 interface ClaimPageProps {
   searchParams: Promise<{ token?: string }>;
@@ -50,9 +51,9 @@ export default async function DiscordClaimPage({ searchParams }: ClaimPageProps)
   async function confirmClaim() {
     'use server';
     const currentSession = await getCurrentSession();
-    if (!currentSession) redirect('/');
+    if (!currentSession) return null;
     const { ticketId } = await claimDiscordAccount(token!, currentSession.user.id);
-    redirect(`/t/${ticketId}`);
+    return { ticketId };
   }
 
   return (
@@ -66,11 +67,7 @@ export default async function DiscordClaimPage({ searchParams }: ClaimPageProps)
           &ldquo;{preview.ticketTitle}&rdquo; and wants to link that Discord account to you. Only
           continue if that Discord user is you.
         </p>
-        <form action={confirmClaim}>
-          <button type="submit" className={buttonPrimary}>
-            Link account and view ticket
-          </button>
-        </form>
+        <DiscordClaimForm claim={confirmClaim} />
       </div>
     </>
   );

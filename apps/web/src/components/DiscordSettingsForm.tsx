@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { toast } from 'sonner';
+import { sendWrite } from '@/lib/sendWrite';
 import { buttonPrimary, card, errorText, input, label, mutedText } from '@/lib/styles';
 
 interface DiscordSettingsFormProps {
@@ -16,27 +18,25 @@ export function DiscordSettingsForm({
   const [unassignedAlertChannelId, setUnassignedAlertChannelId] = useState(initialUnassignedAlertChannelId);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setIsSaving(true);
     setError(null);
-    setSaved(false);
 
-    const res = await fetch('/api/discord-settings', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ newTicketChannelId, unassignedAlertChannelId }),
-    });
+    const result = await sendWrite(
+      '/api/discord-settings',
+      'PUT',
+      { newTicketChannelId, unassignedAlertChannelId },
+      'Failed to save settings',
+    );
 
     setIsSaving(false);
-    if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      setError(body?.error ?? 'Failed to save settings');
+    if (!result.ok) {
+      setError(result.error);
       return;
     }
-    setSaved(true);
+    toast.success('Settings saved');
   }
 
   return (
@@ -74,7 +74,6 @@ export function DiscordSettingsForm({
         <button type="submit" disabled={isSaving} className={buttonPrimary}>
           {isSaving ? 'Saving…' : 'Save settings'}
         </button>
-        {saved && <span className={mutedText}>Saved.</span>}
         {error && <p className={errorText}>{error}</p>}
       </div>
     </form>

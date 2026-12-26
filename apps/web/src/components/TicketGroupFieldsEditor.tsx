@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { toast } from 'sonner';
 import {
   DEFAULT_GROUP_FORM_CONFIG,
   STANDARD_FIELD_KEYS,
@@ -24,6 +25,7 @@ import {
   mutedText,
   select as selectStyle,
 } from '@/lib/styles';
+import { sendWrite } from '@/lib/sendWrite';
 import { CustomFieldEditor, newCustomField } from '@/components/CustomFieldEditor';
 import type { VisibilityTarget } from '@/components/VisibilityRuleEditor';
 import { DynamicTicketFields, type CustomFieldValues } from '@/components/DynamicTicketFields';
@@ -47,15 +49,14 @@ function defaultStandardConfig(): StandardFieldConfig {
 /** Pulls the actual Zod validation message out of handleApiError's
  * `{ error: 'Invalid request', details: ZodError['flatten'] }` body -- superRefine issues
  * on nested paths (e.g. customFields[0].defaultValue) land in `formErrors`, not
- * `fieldErrors`, so both need checking. Falls back to the generic `error` string. */
-function errorMessageFromResponse(body: unknown): string | null {
+ * `fieldErrors`, so both need checking. Null when there are none. */
+function validationMessage(body: unknown): string | null {
   if (!body || typeof body !== 'object') return null;
-  const { error, details } = body as { error?: string; details?: { formErrors?: string[]; fieldErrors?: Record<string, string[]> } };
+  const { details } = body as { details?: { formErrors?: string[]; fieldErrors?: Record<string, string[]> } };
   const formErrors = details?.formErrors ?? [];
   const fieldErrors = Object.values(details?.fieldErrors ?? {}).flat();
   const messages = [...formErrors, ...fieldErrors];
-  if (messages.length > 0) return messages.join('; ');
-  return error ?? null;
+  return messages.length > 0 ? messages.join('; ') : null;
 }
 
 interface TicketGroupFieldsEditorProps {
@@ -69,7 +70,6 @@ export function TicketGroupFieldsEditor({ groupId, groupName, initialFormConfig 
   const [previewValues, setPreviewValues] = useState<CustomFieldValues>({});
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [savedAt, setSavedAt] = useState<Date | null>(null);
 
   function standardConfig(key: StandardFieldKey): StandardFieldConfig {
     return formConfig.standardFields[key] ?? defaultStandardConfig();
@@ -126,39 +126,28 @@ export function TicketGroupFieldsEditor({ groupId, groupName, initialFormConfig 
     });
   }
 
-  async function handleSave() {
+  async function saveFormConfig(next: GroupFormConfig | null, fallback: string): Promise<boolean> {
     setIsSaving(true);
     setError(null);
-    const res = await fetch(`/api/ticket-groups/${groupId}/form-config`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ formConfig }),
-    });
+    const result = await sendWrite(
+      `/api/ticket-groups/${groupId}/form-config`,
+      'PATCH',
+      { formConfig: next },
+      fallback,
+    );
     setIsSaving(false);
-    if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      setError(errorMessageFromResponse(body) ?? 'Failed to save');
-      return;
-    }
-    setSavedAt(new Date());
+    if (!result.ok) setError(validationMessage(result.body) ?? result.error);
+    return result.ok;
+  }
+
+  async function handleSave() {
+    if (await saveFormConfig(formConfig, 'Failed to save')) toast.success('Fields saved');
   }
 
   async function handleResetToDefault() {
-    setIsSaving(true);
-    setError(null);
-    const res = await fetch(`/api/ticket-groups/${groupId}/form-config`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ formConfig: null }),
-    });
-    setIsSaving(false);
-    if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      setError(errorMessageFromResponse(body) ?? 'Failed to reset');
-      return;
-    }
+    if (!(await saveFormConfig(null, 'Failed to reset'))) return;
     setFormConfig(DEFAULT_GROUP_FORM_CONFIG);
-    setSavedAt(new Date());
+    toast.success('Fields reset to default');
   }
 
   return (
@@ -246,7 +235,6 @@ export function TicketGroupFieldsEditor({ groupId, groupName, initialFormConfig 
         <button type="button" className={buttonPrimary} onClick={handleSave} disabled={isSaving}>
           {isSaving ? 'Saving…' : 'Save changes'}
         </button>
-        {savedAt && <span className={mutedText}>Saved</span>}
         {error && <p className={errorText}>{error}</p>}
       </div>
     </div>

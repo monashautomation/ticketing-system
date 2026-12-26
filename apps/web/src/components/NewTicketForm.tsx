@@ -11,7 +11,9 @@ import {
   type TicketPriority,
   type TicketType,
 } from '@ticketing/shared';
+import { toast } from 'sonner';
 import { buttonGhost, buttonPrimary, card, errorText, input, label, mutedText, select as selectStyle } from '@/lib/styles';
+import { sendWrite } from '@/lib/sendWrite';
 import { imagesFromClipboard } from '@/lib/pastedFiles';
 import { uploadAttachment } from '@/lib/uploadAttachment';
 import { OptionDropdown } from '@/components/OptionDropdown';
@@ -107,7 +109,9 @@ export function NewTicketForm() {
 
   function addFiles(files: FileList | File[] | null) {
     if (!files) return;
-    setPendingFiles((prev) => [...prev, ...Array.from(files)]);
+    // Copied now: a FileList is live, and the input is cleared before React runs the updater.
+    const added = Array.from(files);
+    setPendingFiles((prev) => [...prev, ...added]);
   }
 
   // Paste a screenshot anywhere in the form and it's attached (text pastes are untouched).
@@ -126,10 +130,10 @@ export function NewTicketForm() {
     setIsSubmitting(true);
     setError(null);
 
-    const res = await fetch('/api/tickets', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+    const result = await sendWrite<{ id: string }>(
+      '/api/tickets',
+      'POST',
+      {
         title,
         description: showDescription ? description : undefined,
         priority: showPriority ? priority : undefined,
@@ -137,29 +141,30 @@ export function NewTicketForm() {
         groupId: groupId || null,
         ccUserIds: showCc ? selectedCc.map((c) => c.id) : [],
         customFieldValues,
-      }),
-    });
+      },
+      'Failed to create ticket',
+    );
 
-    if (!res.ok) {
-      const body = await res.json();
-      setError(body.error ?? 'Failed to create ticket');
+    if (!result.ok) {
+      setError(result.error);
       setIsSubmitting(false);
       return;
     }
 
-    const { data } = await res.json();
-
+    // The ticket exists now, so a failed upload doesn't stop them reaching it, but it is reported.
+    const failedFiles: string[] = [];
     if (showAttachments) {
-      try {
-        for (const file of pendingFiles) {
-          await uploadAttachment(data.id, file);
-        }
-      } catch {
-        // Ticket was created successfully; attachment upload failures shouldn't block navigation.
+      for (const file of pendingFiles) {
+        await uploadAttachment(result.data.id, file).catch(() => failedFiles.push(file.name));
       }
     }
 
-    router.push(`/t/${data.id}`);
+    if (failedFiles.length > 0) {
+      toast.warning(`Ticket created, but these files didn’t upload: ${failedFiles.join(', ')}`);
+    } else {
+      toast.success('Ticket created');
+    }
+    router.push(`/t/${result.data.id}`);
   }
 
   return (

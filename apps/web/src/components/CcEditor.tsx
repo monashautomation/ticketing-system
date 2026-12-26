@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { UserPlus, X } from 'lucide-react';
+import { toast } from 'sonner';
+import { sendWrite } from '@/lib/sendWrite';
 import { input, mutedText } from '@/lib/styles';
 
 interface CcOption {
@@ -43,12 +45,19 @@ export function CcEditor({ ticketId, initialWatchers, label = 'CC:' }: CcEditorP
 
   async function save(next: CcOption[]) {
     setIsSaving(true);
-    await fetch(`/api/tickets/${ticketId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ watcherIds: next.map((w) => w.id) }),
-    });
+    const result = await sendWrite(
+      `/api/tickets/${ticketId}`,
+      'PATCH',
+      { watcherIds: next.map((w) => w.id) },
+      'Couldn’t update CC. Try again',
+    );
     setIsSaving(false);
+    if (!result.ok) {
+      setSelectedWatchers(selectedWatchers);
+      toast.error(result.error, { id: 'ticket-saved' });
+      return;
+    }
+    toast.success('CC updated', { id: 'ticket-saved' });
     router.refresh();
   }
 

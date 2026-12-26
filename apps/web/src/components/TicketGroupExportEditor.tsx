@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { toast } from 'sonner';
 import type { GroupExportConfig } from '@ticketing/shared';
 import {
   buttonGhost,
@@ -11,6 +12,7 @@ import {
   label as labelClass,
   mutedText,
 } from '@/lib/styles';
+import { sendWrite } from '@/lib/sendWrite';
 
 type JobStatus = {
   sentAt: Date | null;
@@ -49,7 +51,6 @@ export function TicketGroupExportEditor({
 
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [savedAt, setSavedAt] = useState<Date | null>(null);
 
   async function handleSave() {
     setIsSaving(true);
@@ -65,18 +66,18 @@ export function TicketGroupExportEditor({
           }
         : null;
 
-    const res = await fetch(`/api/ticket-groups/${groupId}/export-config`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ exportConfig }),
-    });
+    const result = await sendWrite(
+      `/api/ticket-groups/${groupId}/export-config`,
+      'PATCH',
+      { exportConfig },
+      'Failed to save',
+    );
     setIsSaving(false);
-    if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      setError(body?.error ?? 'Failed to save');
+    if (!result.ok) {
+      setError(result.error);
       return;
     }
-    setSavedAt(new Date());
+    toast.success('Export settings saved');
   }
 
   return (
@@ -145,7 +146,6 @@ export function TicketGroupExportEditor({
         <button type="button" className={buttonPrimary} onClick={handleSave} disabled={isSaving}>
           {isSaving ? 'Saving…' : 'Save changes'}
         </button>
-        {savedAt && <span className={mutedText}>Saved</span>}
         {error && <p className={errorText}>{error}</p>}
       </div>
       <p className={mutedText}>Test a target after saving it -- the button below sends one row using {groupName}&apos;s saved config.</p>
@@ -184,15 +184,15 @@ function ExportTargetCard({
   async function handleTest() {
     setIsTesting(true);
     setTestResult(null);
-    const res = await fetch(`/api/ticket-groups/${groupId}/export-config/test-send`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ target }),
-    });
+    const result = await sendWrite(
+      `/api/ticket-groups/${groupId}/export-config/test-send`,
+      'POST',
+      { target },
+      'Test send failed',
+    );
     setIsTesting(false);
-    if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      setTestResult({ ok: false, message: body?.error ?? 'Test send failed' });
+    if (!result.ok) {
+      setTestResult({ ok: false, message: result.error });
       return;
     }
     setTestResult({ ok: true, message: 'Test row sent' });

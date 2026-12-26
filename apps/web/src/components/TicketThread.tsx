@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Lock, MessageCircle, RotateCcw, Send, XCircle } from 'lucide-react';
+import { toast } from 'sonner';
 import { buttonPrimary, input } from '@/lib/styles';
+import { sendWrite } from '@/lib/sendWrite';
 import { formatMessageTimestamp } from '@/lib/formatMessageTimestamp';
 
 function systemMessageStyle(body: string) {
@@ -63,18 +65,21 @@ export function TicketThread({ ticketId, token, initialMessages, canAddInternalN
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setIsSubmitting(true);
-    const res = await fetch(`/api/tickets/${ticketId}/messages${query}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ body, isInternalNote }),
-    });
+    const result = await sendWrite<Message>(
+      `/api/tickets/${ticketId}/messages${query}`,
+      'POST',
+      { body, isInternalNote },
+      'Couldn’t send your reply. Try again',
+    );
     setIsSubmitting(false);
-    if (res.ok) {
-      const { data } = await res.json();
-      setMessages((prev) => [...prev, data]);
-      setBody('');
-      setIsInternalNote(false);
+    if (!result.ok) {
+      toast.error(result.error);
+      return;
     }
+    setMessages((prev) => [...prev, result.data]);
+    toast.success(isInternalNote ? 'Internal note added' : 'Reply sent');
+    setBody('');
+    setIsInternalNote(false);
   }
 
   return (

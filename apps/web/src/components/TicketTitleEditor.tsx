@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Check, Pencil, X } from 'lucide-react';
+import { toast } from 'sonner';
+import { sendWrite } from '@/lib/sendWrite';
 import { buttonGhost, buttonPrimary, input, mutedText, pageTitle } from '@/lib/styles';
 
 interface TicketTitleEditorProps {
@@ -30,12 +32,18 @@ export function TicketTitleEditor({
 
   async function save() {
     setIsSaving(true);
-    await fetch(`/api/tickets/${ticketId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, description }),
-    });
+    const result = await sendWrite(
+      `/api/tickets/${ticketId}`,
+      'PATCH',
+      { title, description },
+      'Couldn’t save the title and description. Try again',
+    );
     setIsSaving(false);
+    if (!result.ok) {
+      toast.error(result.error, { id: 'ticket-saved' });
+      return;
+    }
+    toast.success('Details saved', { id: 'ticket-saved' });
     setIsEditing(false);
     router.refresh();
   }

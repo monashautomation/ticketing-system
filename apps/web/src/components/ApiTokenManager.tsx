@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { toast } from 'sonner';
+import { sendWrite } from '@/lib/sendWrite';
 import {
   buttonDanger,
   buttonPrimary,
@@ -62,31 +64,32 @@ export function ApiTokenManager({ isAdmin }: { isAdmin: boolean }) {
     setBusy(true);
     setError(null);
     setCreatedSecret(null);
-    const res = await fetch('/api/api-tokens', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name,
-        readOnly,
-        ...(expiresInDays ? { expiresInDays: Number(expiresInDays) } : {}),
-      }),
-    });
+    const result = await sendWrite<{ token: string }>(
+      '/api/api-tokens',
+      'POST',
+      { name, readOnly, ...(expiresInDays ? { expiresInDays: Number(expiresInDays) } : {}) },
+      'Failed to create token',
+    );
     setBusy(false);
-    if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      setError(typeof body?.error === 'string' ? body.error : 'Failed to create token');
+    if (!result.ok) {
+      setError(result.error);
       return;
     }
-    const body = await res.json();
-    setCreatedSecret(body.data.token);
+    setCreatedSecret(result.data.token);
+    toast.success('API token created');
     setName('');
     await load();
   }
 
   async function revoke(id: string) {
     setBusy(true);
-    await fetch(`/api/api-tokens/${id}`, { method: 'DELETE' });
+    const result = await sendWrite(`/api/api-tokens/${id}`, 'DELETE', undefined, 'Couldn’t revoke the token. Try again');
     setBusy(false);
+    if (!result.ok) {
+      toast.error(result.error);
+      return;
+    }
+    toast.success('API token revoked');
     await load();
   }
 

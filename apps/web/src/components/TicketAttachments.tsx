@@ -3,8 +3,10 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Loader2, Paperclip, Trash2, Upload } from 'lucide-react';
+import { toast } from 'sonner';
 import { buttonGhost, cardTight, errorText, mutedText } from '@/lib/styles';
 import { imagesFromClipboard } from '@/lib/pastedFiles';
+import { sendWrite } from '@/lib/sendWrite';
 import { uploadAttachment } from '@/lib/uploadAttachment';
 
 interface Attachment {
@@ -44,12 +46,18 @@ export function TicketAttachments({
   async function handleUpload(...files: File[]) {
     setIsUploading(true);
     setError(null);
+    let uploaded = 0;
     try {
-      for (const file of files) await uploadAttachment(ticketId, file);
-      router.refresh();
+      for (const file of files) {
+        await uploadAttachment(ticketId, file);
+        uploaded += 1;
+      }
+      toast.success(uploaded === 1 ? 'File uploaded' : `${uploaded} files uploaded`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Upload failed');
+      const reason = err instanceof Error ? err.message : 'Upload failed';
+      setError(uploaded > 0 ? `${uploaded} of ${files.length} files uploaded. ${reason}` : reason);
     } finally {
+      if (uploaded > 0) router.refresh();
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
@@ -71,18 +79,19 @@ export function TicketAttachments({
   async function handleDelete(attachmentId: string) {
     setDeletingId(attachmentId);
     setError(null);
-    try {
-      const res = await fetch(`/api/attachments/${attachmentId}`, { method: 'DELETE' });
-      if (!res.ok) {
-        const body = await res.json().catch(() => null);
-        throw new Error(body?.error ?? 'Failed to delete attachment');
-      }
-      router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete attachment');
-    } finally {
-      setDeletingId(null);
+    const result = await sendWrite(
+      `/api/attachments/${attachmentId}`,
+      'DELETE',
+      undefined,
+      'Failed to delete attachment',
+    );
+    setDeletingId(null);
+    if (!result.ok) {
+      setError(result.error);
+      return;
     }
+    toast.success('Attachment deleted');
+    router.refresh();
   }
 
   return (

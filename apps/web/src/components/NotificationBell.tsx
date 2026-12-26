@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Bell, CheckCheck } from 'lucide-react';
+import { toast } from 'sonner';
+import { sendWrite } from '@/lib/sendWrite';
 import { buttonGhost, mutedText } from '@/lib/styles';
 
 interface Notification {
@@ -62,7 +64,18 @@ export function NotificationBell() {
   async function handleMarkAllRead() {
     setUnreadCount(0);
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-    await fetch('/api/notifications/mark-all-read', { method: 'POST' }).catch(() => {});
+    const result = await sendWrite(
+      '/api/notifications/mark-all-read',
+      'POST',
+      undefined,
+      'Couldn’t mark notifications as read. Try again',
+    );
+    if (!result.ok) {
+      toast.error(result.error);
+      await refresh().catch(() => {});
+      return;
+    }
+    toast.success('All marked as read');
   }
 
   return (
