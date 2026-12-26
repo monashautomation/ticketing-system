@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { TriangleAlert } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   CLOSE_REASONS,
   CLOSE_REASON_LABELS,
@@ -26,6 +27,7 @@ import {
   mutedText,
   select as selectStyle,
 } from '@/lib/styles';
+import { sendWrite } from '@/lib/sendWrite';
 import { CcEditor } from '@/components/CcEditor';
 import { OptionDropdown } from '@/components/OptionDropdown';
 import { STATUS_CONFIG } from '@/lib/ticketStatus';
@@ -116,49 +118,58 @@ export function AdminTicketControls({
     return () => clearTimeout(handle);
   }, [assigneeQuery, selectedGroupId]);
 
-  function changeGroup(nextGroupId: string) {
+  async function changeGroup(nextGroupId: string) {
     const normalized = nextGroupId === '' ? null : nextGroupId;
     setSelectedGroupId(normalized);
-    update({ groupId: normalized });
+    if (!(await update({ groupId: normalized }, 'Group updated'))) setSelectedGroupId(selectedGroupId);
   }
 
-  async function update(patch: Record<string, unknown>) {
+  /** Saves one change and says so. False means nothing was saved, so put the control back. */
+  async function update(patch: Record<string, unknown>, confirmation: string): Promise<boolean> {
     setIsSaving(true);
-    await fetch(`/api/tickets/${ticketId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(patch),
-    });
+    const result = await sendWrite(`/api/tickets/${ticketId}`, 'PATCH', patch, 'Couldn’t update the ticket. Try again');
     setIsSaving(false);
+    if (!result.ok) {
+      toast.error(result.error, { id: 'ticket-saved' });
+      return false;
+    }
+    toast.success(confirmation, { id: 'ticket-saved' });
     router.refresh();
+    return true;
   }
 
-  function commitSlaDueAt() {
+  async function commitSlaDueAt() {
     if (slaDueAt === toDatetimeLocal(currentSlaDueAt)) return;
-    update({ slaDueAt: slaDueAt ? new Date(slaDueAt).toISOString() : null });
+    const saved = await update({ slaDueAt: slaDueAt ? new Date(slaDueAt).toISOString() : null }, 'SLA due date updated');
+    if (!saved) setSlaDueAt(toDatetimeLocal(currentSlaDueAt));
   }
 
-  function toggleTag(tagId: string) {
+  async function toggleTag(tagId: string) {
     const next = selectedTagIds.includes(tagId)
       ? selectedTagIds.filter((id) => id !== tagId)
       : [...selectedTagIds, tagId];
     setSelectedTagIds(next);
-    update({ tagIds: next });
+    if (!(await update({ tagIds: next }, 'Tags updated'))) setSelectedTagIds(selectedTagIds);
   }
 
-  function addAssignee(admin: AdminOption) {
+  async function addAssignee(admin: AdminOption) {
     if (selectedAssignees.some((a) => a.id === admin.id)) return;
     const next = [...selectedAssignees, admin];
     setSelectedAssignees(next);
     setAssigneeQuery('');
     setAssigneeResults([]);
-    update({ assigneeIds: next.map((a) => a.id) });
+    await saveAssignees(next);
   }
 
-  function removeAssignee(adminId: string) {
+  async function removeAssignee(adminId: string) {
     const next = selectedAssignees.filter((a) => a.id !== adminId);
     setSelectedAssignees(next);
-    update({ assigneeIds: next.map((a) => a.id) });
+    await saveAssignees(next);
+  }
+
+  async function saveAssignees(next: AdminOption[]) {
+    const saved = await update({ assigneeIds: next.map((a) => a.id) }, 'Assignees updated');
+    if (!saved) setSelectedAssignees(selectedAssignees);
   }
 
   function handleStatusChange(status: TicketStatus) {
@@ -172,7 +183,7 @@ export function AdminTicketControls({
       setPendingReopenStatus(status);
       return;
     }
-    update({ status });
+    void update({ status }, 'Status updated');
   }
 
   function cancelClose() {
@@ -183,20 +194,20 @@ export function AdminTicketControls({
     setPendingReopenStatus(null);
   }
 
-  function confirmReopen() {
+  async function confirmReopen() {
     if (!pendingReopenStatus) return;
-    update({ status: pendingReopenStatus });
-    setPendingReopenStatus(null);
+    if (await update({ status: pendingReopenStatus }, 'Ticket reopened')) setPendingReopenStatus(null);
   }
 
-  function confirmClose() {
+  async function confirmClose() {
     if (!pendingCloseStatus) return;
     const patch: Record<string, unknown> =
       pendingCloseStatus === 'resolved'
         ? { status: pendingCloseStatus, resolutionMessage }
         : { status: pendingCloseStatus, closeReason, resolutionMessage: resolutionMessage || undefined };
-    update(patch);
-    setPendingCloseStatus(null);
+    // Left open if it fails, so the message they typed isn't lost.
+    const saved = await update(patch, pendingCloseStatus === 'resolved' ? 'Ticket resolved' : 'Ticket closed');
+    if (saved) setPendingCloseStatus(null);
   }
 
   const confirmDisabled = pendingCloseStatus === 'resolved' && resolutionMessage.trim().length === 0;
@@ -222,7 +233,7 @@ export function AdminTicketControls({
             options={TICKET_PRIORITIES}
             config={PRIORITY_CONFIG}
             disabled={isSaving || isClosed}
-            onChange={(priority) => update({ priority })}
+            onChange={(priority) => update({ priority }, 'Priority updated')}
           />
         </label>
 
@@ -233,7 +244,7 @@ export function AdminTicketControls({
             options={TICKET_TYPES}
             config={TYPE_CONFIG}
             disabled={isSaving || isClosed}
-            onChange={(type) => update({ type })}
+            onChange={(type) => update({ type }, 'Type updated')}
           />
         </label>
 
@@ -275,7 +286,7 @@ export function AdminTicketControls({
           <button
             className={`${badgeWarning} ml-auto inline-flex cursor-pointer items-center gap-1.5 border-none px-3 py-1.5 transition-all hover:-translate-y-0.5 hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0`}
             disabled={isSaving}
-            onClick={() => update({ status: 'escalated', priority: 'urgent' })}
+            onClick={() => update({ status: 'escalated', priority: 'urgent' }, 'Ticket escalated')}
           >
             <TriangleAlert className="h-3.5 w-3.5" />
             Escalate

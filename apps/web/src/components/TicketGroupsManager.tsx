@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import {
   buttonDanger,
   buttonGhost,
@@ -13,6 +14,7 @@ import {
   label,
   mutedText,
 } from '@/lib/styles';
+import { sendWrite } from '@/lib/sendWrite';
 
 interface TicketGroup {
   id: string;
@@ -81,34 +83,36 @@ export function TicketGroupsManager({ initialGroups, authentikGroupNames }: Tick
       unassignedBacklogChannelId: form.unassignedBacklogChannelId || null,
     };
 
-    const res = await fetch(form.id ? `/api/ticket-groups/${form.id}` : '/api/ticket-groups', {
-      method: form.id ? 'PUT' : 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+    const result = await sendWrite<TicketGroup>(
+      form.id ? `/api/ticket-groups/${form.id}` : '/api/ticket-groups',
+      form.id ? 'PUT' : 'POST',
+      payload,
+      'Failed to save group',
+    );
 
     setIsSaving(false);
-    if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      setError(body?.error ?? 'Failed to save group');
+    if (!result.ok) {
+      setError(result.error);
       return;
     }
-    const body = await res.json();
+    const saved = result.data;
     setGroups((prev) => {
-      const withoutSaved = prev.filter((g) => g.id !== body.data.id);
-      return [...withoutSaved, body.data].sort((a, b) => a.name.localeCompare(b.name));
+      const withoutSaved = prev.filter((g) => g.id !== saved.id);
+      return [...withoutSaved, saved].sort((a, b) => a.name.localeCompare(b.name));
     });
+    toast.success(form.id ? 'Group saved' : 'Group added');
     setForm(EMPTY_FORM);
   }
 
   async function handleDelete(groupId: string) {
     setError(null);
-    const res = await fetch(`/api/ticket-groups/${groupId}`, { method: 'DELETE' });
-    if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      setError(body?.error ?? 'Failed to delete group');
+    const result = await sendWrite(`/api/ticket-groups/${groupId}`, 'DELETE', undefined, 'Failed to delete group');
+    if (!result.ok) {
+      // The error under the form can be off-screen from the row they clicked.
+      toast.error(result.error);
       return;
     }
+    toast.success('Group deleted');
     setGroups((prev) => prev.filter((g) => g.id !== groupId));
     if (form.id === groupId) setForm(EMPTY_FORM);
   }

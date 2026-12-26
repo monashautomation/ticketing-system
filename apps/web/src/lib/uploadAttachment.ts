@@ -1,5 +1,16 @@
+import { OFFLINE_MESSAGE } from '@/lib/sendWrite';
+
+/** fetch, but a dropped connection reads as a sentence rather than "Failed to fetch". */
+async function send(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch {
+    throw new Error(OFFLINE_MESSAGE);
+  }
+}
+
 export async function uploadAttachment(ticketId: string, file: File): Promise<void> {
-  const res = await fetch(`/api/tickets/${ticketId}/attachments`, {
+  const res = await send(`/api/tickets/${ticketId}/attachments`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -13,7 +24,7 @@ export async function uploadAttachment(ticketId: string, file: File): Promise<vo
     throw new Error(body?.error ?? 'Failed to prepare upload');
   }
   const { data } = await res.json();
-  const putRes = await fetch(data.uploadUrl, {
+  const putRes = await send(data.uploadUrl, {
     method: 'PUT',
     headers: { 'Content-Type': file.type || 'application/octet-stream' },
     body: file,

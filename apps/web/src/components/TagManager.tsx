@@ -2,6 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { toast } from 'sonner';
+import { sendWrite } from '@/lib/sendWrite';
 import { buttonPrimary, errorText, inputSm, mutedText } from '@/lib/styles';
 
 interface Tag {
@@ -21,25 +23,26 @@ export function TagManager({ tags }: { tags: Tag[] }) {
     e.preventDefault();
     setIsSaving(true);
     setError(null);
-    const res = await fetch('/api/tags', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, color }),
-    });
+    const result = await sendWrite('/api/tags', 'POST', { name, color }, 'Failed to create tag');
     setIsSaving(false);
-    if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      setError(body?.error ?? 'Failed to create tag');
+    if (!result.ok) {
+      setError(result.error);
       return;
     }
+    toast.success('Tag added');
     setName('');
     router.refresh();
   }
 
   async function removeTag(id: string) {
     setIsSaving(true);
-    await fetch(`/api/tags/${id}`, { method: 'DELETE' });
+    const result = await sendWrite(`/api/tags/${id}`, 'DELETE', undefined, 'Couldn’t delete the tag. Try again');
     setIsSaving(false);
+    if (!result.ok) {
+      toast.error(result.error);
+      return;
+    }
+    toast.success('Tag deleted');
     router.refresh();
   }
 
